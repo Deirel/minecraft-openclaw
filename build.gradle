@@ -1,0 +1,77 @@
+plugins {
+    id 'io.github.pacifistmc.forgix' version '2.0.0'
+    id 'fabric-loom' version '1.9-SNAPSHOT' apply false
+    id 'net.neoforged.moddev.legacyforge' version '2.0.77' apply false
+}
+
+version = mod_version
+
+subprojects {
+    apply plugin: 'java'
+
+    group = maven_group
+    version = mod_version
+
+    java.toolchain.languageVersion = JavaLanguageVersion.of(17)
+
+    repositories {
+        mavenCentral()
+        maven { url = 'https://maven.neoforged.net/releases' }
+    }
+
+    repositories.configureEach {
+        if (url.toString().contains('maven.neoforged.net')) {
+            content {
+                includeGroup 'net.neoforged'
+                includeGroup 'de.oceanlabs.mcp'
+                includeGroup 'org.parchmentmc.data'
+            }
+        }
+        if (url.toString().contains('maven.minecraftforge.net')) {
+            url = uri('https://maven.creeperhost.net/')
+            content {
+                includeGroup 'net.minecraftforge'
+                includeGroup 'de.oceanlabs.mcp'
+                includeGroup 'cpw.mods'
+                includeGroup 'org.spongepowered'
+            }
+        }
+    }
+}
+
+forgix {
+    autoRun = true
+    archiveBaseName = mod_id
+    archiveClassifier = "${minecraft_version}-fabric-forge"
+    archiveVersion = mod_version
+
+    fabric {
+        inputJar = project(':fabric').layout.buildDirectory.file(
+            "libs/${mod_id}-fabric-${minecraft_version}-${mod_version}.jar")
+    }
+    forge {
+        inputJar = project(':forge').layout.buildDirectory.file(
+            "libs/${mod_id}-forge-${minecraft_version}-${mod_version}.jar")
+    }
+}
+
+tasks.named('mergeJars') {
+    dependsOn ':fabric:build', ':forge:build'
+}
+
+def universalJar = layout.buildDirectory.file(
+    "forgix/${mod_id}-${mod_version}-${minecraft_version}-fabric-forge.jar")
+
+tasks.register('verifyUniversalJar') {
+    dependsOn 'mergeJars'
+    inputs.file universalJar
+    doLast {
+        def entries = zipTree(universalJar).files*.name as Set
+        ['fabric.mod.json', 'mods.toml', 'MinecraftOpenClawFabric.class',
+         'MinecraftOpenClawForge.class'].each {
+            assert entries.contains(it): "Universal JAR is missing ${it}"
+        }
+    }
+}
+
+tasks.named('check') { dependsOn 'verifyUniversalJar' }

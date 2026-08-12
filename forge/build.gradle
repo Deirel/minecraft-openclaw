@@ -1,0 +1,41 @@
+plugins {
+    id 'net.neoforged.moddev.legacyforge'
+}
+
+base.archivesName = "${mod_id}-forge-${minecraft_version}"
+
+sourceSets.main.java.srcDir project(':common').file('src/main/java')
+
+repositories {
+    maven {
+        url = 'https://maven.creeperhost.net/'
+        content {
+            includeGroup 'net.minecraftforge'
+            includeGroup 'de.oceanlabs.mcp'
+            includeGroup 'cpw.mods'
+            includeGroup 'org.spongepowered'
+        }
+    }
+}
+
+legacyForge {
+    version = "${minecraft_version}-${forge_version}"
+
+    runs {
+        client { client() }
+        server { server() }
+    }
+
+    mods {
+        "${mod_id}" { sourceSet sourceSets.main }
+    }
+}
+
+processResources {
+    inputs.properties version: version, forge_version: forge_version
+    filesMatching('META-INF/mods.toml') {
+        expand version: version, forge_version: forge_version
+    }
+}
+
+jar.finalizedBy 'reobfJar'

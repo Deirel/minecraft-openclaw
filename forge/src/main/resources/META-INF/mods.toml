@@ -1,0 +1,24 @@
+modLoader="javafml"
+loaderVersion="[47,)"
+license="MIT"
+
+[[mods]]
+modId="minecraft_openclaw"
+version="${version}"
+displayName="Minecraft OpenClaw"
+authors="northcat"
+description='''Read-only Minecraft context for a local OpenClaw agent.'''
+
+[[dependencies.minecraft_openclaw]]
+modId="forge"
+mandatory=true
+versionRange="[${forge_version},)"
+ordering="NONE"
+side="BOTH"
+
+[[dependencies.minecraft_openclaw]]
+modId="minecraft"
+mandatory=true
+versionRange="[1.20.1,1.20.2)"
+ordering="NONE"
+side="BOTH"

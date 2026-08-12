@@ -1,0 +1,4 @@
+base.archivesName = "${mod_id}-common-${minecraft_version}"
+
+// Common sources are compiled in each loader's mapping environment.
+sourceSets.main.java.setSrcDirs([])
